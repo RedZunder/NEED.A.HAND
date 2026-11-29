@@ -82,6 +82,10 @@ unsigned long led_before=0, servo_before=0, servo_cooldown=0;
 bool servo_done=false;
 
 
+bool flag=false;
+float avg=0;
+int samples[5]={};
+int cont=0;
 
 //USING MILLIS INSTEAD OF DELAY TO MAKE IT NON BLOCKING
 void loop() 
@@ -111,7 +115,7 @@ void loop()
       response=ble.readString();
       Serial.println(response);
     }
-
+/*
       switch(response[0])
       {
         case 'A':
@@ -137,13 +141,43 @@ void loop()
           set_hand_gesture_step(1,1,1,1);   //relaxed
           response="";
         break;
-      }
+        }
+        */
+        avg+=analogRead(A0);
+        Serial.print("Value:");
+        Serial.println(analogRead(A0));
+        if(cont<5)
+        {
+          cont++;
+        }
+        else
+        {
+          cont=0;
+          avg/=5;
+
+
+
+          if(avg>700)
+          {
+            flag=true;
+          }
+          if(flag)
+          {
+            set_hand_gesture_step(0,0,0,0);
+          }
+        }
+
+  
+        
+        
+      
       
       servo_before=millis();
 
       if(servo_done && millis()-servo_cooldown>=servo_stop_timer)
       {
           reset_hand_blocking();     //relaxed
+          flag=false;
       }
 
     }
